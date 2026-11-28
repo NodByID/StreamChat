@@ -1,6 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.9-SNAPSHOT'
-    id 'com.gradleup.shadow' version '8.3.5'
+    id 'fabric-loom' version '1.13-SNAPSHOT'
 }
 
 version = '1.0.0'
@@ -20,19 +19,23 @@ dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 
-    shade 'com.github.jwdeveloper:TikTokLiveJava:master-SNAPSHOT'
+    def fapiVersion = project.findProperty('fabric_api_version') ?: project.findProperty('fabric_version')
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fapiVersion}"
+
+    shade('com.github.jwdeveloper:TikTokLiveJava:master-SNAPSHOT') {
+        exclude group: 'io.netty'
+        exclude group: 'com.google.code.gson'
+        exclude group: 'org.slf4j'
+    }
 }
 
-shadowJar {
-    configurations = [project.configurations.shade]
-    archiveClassifier.set('dev-shadow')
-}
-
-remapJar {
-    dependsOn shadowJar
-    inputFile.set(shadowJar.archiveFile)
+jar {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from {
+        configurations.shade.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    exclude 'META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
 }
 
 java {
