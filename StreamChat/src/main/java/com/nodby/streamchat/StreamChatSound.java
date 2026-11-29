@@ -53,7 +53,7 @@ public class StreamChatSound {
                     pitch = 1.65f;
                 }
             }
-            client.getSoundManager().play(PositionedSoundInstance.master(event, pitch));
+            client.getSoundManager().play(PositionedSoundInstance.ui(event, pitch, vol));
         });
     }
 
@@ -67,7 +67,7 @@ public class StreamChatSound {
         client.execute(() -> {
             if (client.getSoundManager() == null) return;
             client.getSoundManager().play(
-                PositionedSoundInstance.master(SoundEvents.ENTITY_PLAYER_LEVELUP, 1.55f)
+                PositionedSoundInstance.ui(SoundEvents.ENTITY_PLAYER_LEVELUP, 1.55f, vol)
             );
         });
     }
