@@ -7,12 +7,6 @@ group = 'com.nodby'
 
 repositories {
     mavenCentral()
-    maven { url 'https://jitpack.io' }
-}
-
-configurations {
-    shade
-    implementation.extendsFrom(shade)
 }
 
 dependencies {
@@ -22,20 +16,6 @@ dependencies {
 
     def fapiVersion = project.findProperty('fabric_api_version') ?: project.findProperty('fabric_version')
     modImplementation "net.fabricmc.fabric-api:fabric-api:${fapiVersion}"
-
-    shade('com.github.jwdeveloper:TikTokLiveJava:master-SNAPSHOT') {
-        exclude group: 'io.netty'
-        exclude group: 'com.google.code.gson'
-        exclude group: 'org.slf4j'
-    }
-}
-
-jar {
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from {
-        configurations.shade.collect { it.isDirectory() ? it : zipTree(it) }
-    }
-    exclude 'META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
 }
 
 java {
