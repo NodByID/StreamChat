@@ -49,7 +49,7 @@ public class StreamChatMod implements ModInitializer, ClientModInitializer {
         ytScraper = new YouTubeLiveScraper();
 
         HudRenderCallback.EVENT.register((context, tickCounter) -> {
-            StreamChatHud.render(context);
+            StreamChatHud.render(context, false);
         });
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
