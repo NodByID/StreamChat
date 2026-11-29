@@ -42,7 +42,7 @@ public class StreamTextureCache {
                         MinecraftClient client = MinecraftClient.getInstance();
                         client.execute(() -> {
                             Identifier id = Identifier.of("streamchat", "dynamic/" + Integer.toHexString(imageUrl.hashCode()));
-                            client.getTextureManager().registerTexture(id, new NativeImageBackedTexture(img));
+                            client.getTextureManager().registerTexture(id, new NativeImageBackedTexture(() -> id.toString(), img));
                             CACHE.put(imageUrl, id);
                         });
                     }
