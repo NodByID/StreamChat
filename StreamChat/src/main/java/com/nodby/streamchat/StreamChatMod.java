@@ -1,30 +1,79 @@
 package com.nodby.streamchat;
 
+import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.util.Formatting;
 
-import net.minecraft.util.Identifier;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+public class StreamChatMod implements ModInitializer, ClientModInitializer {
+    public static final String MOD_ID = "streamchat";
+    public static StreamChatConfig CONFIG;
+    public static TikTokLiveBridge ttBridge;
+    public static YouTubeLiveScraper ytScraper;
+    public static int viewerCount = 0;
 
-public class Streamchat implements ModInitializer {
-	public static final String MOD_ID = "streamchat";
+    public static class ChatMessage {
+        public final String platform;
+        public final Formatting badgeColor;
+        public final String author;
+        public final String text;
+        public final String iconUrl;
+        public final long timestamp;
 
-	// This logger is used to write text to the console and the log file.
-	// It is considered best practice to use your mod id as the logger's name.
-	// That way, it's clear which mod wrote info, warnings, and errors.
-	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+        public ChatMessage(String platform, Formatting badgeColor, String author, String text, String iconUrl) {
+            this.platform = platform;
+            this.badgeColor = badgeColor;
+            this.author = author;
+            this.text = text;
+            this.iconUrl = iconUrl;
+            this.timestamp = System.currentTimeMillis();
+        }
+    }
 
-	@Override
-	public void onInitialize() {
-		// This code runs as soon as Minecraft is in a mod-load-ready state.
-		// However, some things (like resources) may still be uninitialized.
-		// Proceed with mild caution.
+    public static final List<ChatMessage> MESSAGES = new CopyOnWriteArrayList<>();
 
-		LOGGER.info("Hello Fabric world!");
-	}
+    @Override
+    public void onInitialize() {
+    }
 
-	public static Identifier id(String path) {
-		return Identifier.of(MOD_ID, path);
-	}
+    @Override
+    public void onInitializeClient() {
+        CONFIG = StreamChatConfig.load();
+        ttBridge = new TikTokLiveBridge();
+        ytScraper = new YouTubeLiveScraper();
+
+        HudRenderCallback.EVENT.register((context, tickCounter) -> {
+            StreamChatHud.render(context);
+        });
+
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            dispatcher.register(ClientCommandManager.literal("stream")
+                    .executes(ctx -> {
+                        MinecraftClient client = MinecraftClient.getInstance();
+                        client.send(() -> client.setScreen(new StreamChatSettingsScreen(null)));
+                        return 1;
+                    }));
+        });
+    }
+
+    public static void pushSystem(String text) {
+        pushChat("SYS", Formatting.AQUA, "StreamChat", text, null);
+    }
+
+    public static void pushChat(String platform, Formatting badgeColor, String author, String text) {
+        pushChat(platform, badgeColor, author, text, null);
+    }
+
+    public static void pushChat(String platform, Formatting badgeColor, String author, String text, String iconUrl) {
+        MESSAGES.add(new ChatMessage(platform, badgeColor, author, text, iconUrl));
+        while (MESSAGES.size() > 50) {
+            MESSAGES.remove(0);
+        }
+    }
 }
