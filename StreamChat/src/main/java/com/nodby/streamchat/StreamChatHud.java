@@ -92,7 +92,7 @@ public class StreamChatHud {
             context.fill(x, y, x + boxW, y + boxH, (alpha << 24) | 0x0E1118);
         }
 
-        Style fontStyle = cfg.modernFont ? Style.EMPTY.withFont(SMOOTH_FONT) : Style.EMPTY;
+        Style fontStyle = Style.EMPTY;
         int drawY = y + pad;
 
         if (showHeader) {
@@ -109,7 +109,7 @@ public class StreamChatHud {
                 : null;
 
             if (tex != null) {
-                context.drawTexture(RenderLayer::getGuiTextured, tex, textX, drawY - 2, 0, 0, 14, 14, 14, 14);
+                context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, tex, textX, drawY - 2, 0.0f, 0.0f, 14, 14, 14, 14);
                 textX += 18;
             }
 
